@@ -82,6 +82,23 @@ def join_ucayali(df: pd.DataFrame, gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return merged
 
 
+def anotar_provincias(ax, gdf_ucayali: gpd.GeoDataFrame) -> None:
+    provincias = gdf_ucayali[["NAME_2", "geometry"]].dropna(subset=["NAME_2"]).dissolve(by="NAME_2")
+
+    for nombre, fila in provincias.iterrows():
+        punto = fila.geometry.representative_point()
+        ax.annotate(
+            text=str(nombre).title(),
+            xy=(punto.x, punto.y),
+            ha="center",
+            va="center",
+            fontsize=11,
+            fontweight="bold",
+            color="black",
+            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.65),
+        )
+
+
 # ─────────────────────────────────────────────────────────────
 # Mapa 1 – Coropleta pérdida total 2001-2025
 # ─────────────────────────────────────────────────────────────
@@ -97,6 +114,7 @@ def mapa_perdida_total(gdf_ucayali: gpd.GeoDataFrame) -> None:
         legend_kwds={"label": "Hectáreas perdidas (2001-2025)", "shrink": 0.7},
         missing_kwds={"color": "#d3d3d3", "label": "Sin datos"},
     )
+    anotar_provincias(ax, gdf_ucayali)
     ax.set_title("Ucayali – Hotspots de deforestación por distrito\n(Pérdida acumulada 2001-2025)",
                  fontsize=13, fontweight="bold")
     ax.axis("off")
@@ -122,6 +140,7 @@ def mapa_perdida_reciente(gdf_ucayali: gpd.GeoDataFrame) -> None:
         legend_kwds={"label": "Hectáreas perdidas (2020-2025)", "shrink": 0.7},
         missing_kwds={"color": "#d3d3d3", "label": "Sin datos"},
     )
+    anotar_provincias(ax, gdf_ucayali)
     ax.set_title("Ucayali – Alerta temprana de deforestación\n(Pérdida reciente 2020-2025)",
                  fontsize=13, fontweight="bold")
     ax.axis("off")
@@ -151,6 +170,7 @@ def mapa_riesgo(gdf_ucayali: gpd.GeoDataFrame) -> None:
         vmin=0, vmax=2,
         missing_kwds={"color": "#d3d3d3", "label": "Sin datos"},
     )
+    anotar_provincias(ax, gdf_ucayali)
     leyenda = [
         mpatches.Patch(color="#2a9d8f", label="Bajo riesgo"),
         mpatches.Patch(color="#f4a261", label="Riesgo medio"),
